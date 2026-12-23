@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel genérico de follow-up de compras e requisições, projeto pessoal de portfólio com dados 100% fictícios.">
+  <title>Follow-up de Compras — Painel de Requisições</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <div>
+          <h1>Follow-up de Compras</h1>
+          <p>Painel de acompanhamento de requisições</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="example-badge">Dados de exemplo</span>
+        <button id="restoreBtn" class="btn btn-ghost" type="button">Restaurar exemplos</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container">
+    <section class="notice" aria-label="Aviso sobre os dados">
+      <strong>Projeto de portfólio com dados 100% fictícios.</strong>
+      <span>Empresas, fornecedores, valores e requisições exibidos aqui são apenas exemplos para demonstração e não correspondem a nenhuma operação real.</span>
+    </section>
+
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="kpi-card">
+        <span class="kpi-label">Total de requisições</span>
+        <strong id="kpiTotal" class="kpi-value">0</strong>
+        <span class="kpi-note">registradas no painel</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Em andamento</span>
+        <strong id="kpiAndamento" class="kpi-value">0</strong>
+        <span class="kpi-note">abertas, em aprovação ou com pedido</span>
+      </article>
+      <article class="kpi-card kpi-danger">
+        <span class="kpi-label">Prazo vencido</span>
+        <strong id="kpiVencidas" class="kpi-value">0</strong>
+        <span class="kpi-note">exigem atenção imediata</span>
+      </article>
+      <article class="kpi-card kpi-warning">
+        <span class="kpi-label">Vencendo em até 3 dias</span>
+        <strong id="kpiVencendo" class="kpi-value">0</strong>
+        <span class="kpi-note">acompanhar de perto</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Valor em andamento</span>
+        <strong id="kpiValor" class="kpi-value kpi-value-money">R$ 0,00</strong>
+        <span class="kpi-note">soma das requisições ativas</span>
+      </article>
+      <article class="kpi-card kpi-success">
+        <span class="kpi-label">Entregues</span>
+        <strong id="kpiEntregues" class="kpi-value">0</strong>
+        <span class="kpi-note">concluídas no período</span>
+      </article>
+    </section>
+
+    <section class="panel funnel-panel" aria-labelledby="funnelTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="funnelTitle">Funil por etapa</h2>
+          <p>Clique em uma etapa para filtrar a tabela abaixo.</p>
+        </div>
+        <span id="cancelledNote" class="panel-note"></span>
+      </div>
+      <div id="funnel" class="funnel"></div>
+    </section>
+
+    <section class="charts-grid" aria-label="Gráficos">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Requisições por etapa</h2>
+            <p>Distribuição atual do fluxo de compras.</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartEtapas" height="240" aria-label="Gráfico de barras de requisições por etapa" role="img"></canvas>
+        </div>
+        <ul id="legendEtapas" class="legend"></ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Status de prazo</h2>
+            <p>Saúde dos prazos das requisições.</p>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap-doughnut">
+          <canvas id="chartPrazos" height="240" aria-label="Gráfico de rosca do status de prazo" role="img"></canvas>
+        </div>
+        <ul id="legendPrazos" class="legend"></ul>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel table-panel" aria-labelledby="tableTitle">
+        <div class="panel-header">
+          <div>
+            <h2 id="tableTitle">Requisições</h2>
+            <p id="resultCount" aria-live="polite">Nenhum registro.</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field field-search">
+            <label for="searchInput">Buscar</label>
+            <input id="searchInput" type="search" placeholder="Código, item, fornecedor ou departamento" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="stageFilter">Etapa</label>
+            <select id="stageFilter">
+              <option value="todas">Todas as etapas</option>
+              <option value="aberta">Aberta</option>
+              <option value="aprovacao">Em aprovação</option>
+              <option value="pedido">Pedido emitido</option>
+              <option value="entregue">Entregue</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="deadlineFilter">Prazo</label>
+            <select id="deadlineFilter">
+              <option value="todos">Todos os prazos</option>
+              <option value="vencido">Vencido</option>
+              <option value="vencendo">Vencendo em até 3 dias</option>
+              <option value="no-prazo">No prazo</option>
+              <option value="encerrado">Encerrado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Lista de requisições fictícias com etapa, prazo e ações de acompanhamento</caption>
+            <thead>
+              <tr>
+                <th scope="col">Requisição</th>
+                <th scope="col">Fornecedor / departamento</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Prazo</th>
+                <th scope="col">Etapa</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="requisitionsBody"></tbody>
+          </table>
+          <p id="emptyState" class="empty-state" hidden>Nenhuma requisição encontrada com os filtros atuais.</p>
+        </div>
+      </article>
+
+      <aside class="panel form-panel" aria-labelledby="formTitle">
+        <div class="panel-header">
+          <div>
+            <h2 id="formTitle">Nova requisição</h2>
+            <p>Adicione um registro fictício para testar o painel.</p>
+          </div>
+        </div>
+
+        <form id="reqForm" novalidate>
+          <div class="field">
+            <label for="itemInput">Item ou serviço *</label>
+            <input id="itemInput" type="text" maxlength="90" placeholder="Ex.: Notebooks para a equipe (exemplo)" required>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="categoryInput">Categoria</label>
+              <select id="categoryInput">
+                <option>Equipamentos de TI</option>
+                <option>Material de escritório</option>
+                <option>Serviços</option>
+                <option>Manutenção</option>
+                <option>Logística</option>
+                <option>Insumos</option>
+                <option>Outros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="departmentInput">Departamento</label>
+              <select id="departmentInput">
+                <option>Operações</option>
+                <option>Administrativo</option>
+                <option>Tecnologia</option>
+                <option>Comercial</option>
+                <option>Manutenção</option>
+                <option>Financeiro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="supplierInput">Fornecedor (fictício) *</label>
+            <input id="supplierInput" type="text" maxlength="70" placeholder="Ex.: Fornecedor Exemplo Alfa" required>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="valueInput">Valor estimado (R$) *</label>
+              <input id="valueInput" type="number" min="0" step="0.01" placeholder="0,00" required>
+            </div>
+            <div class="field">
+              <label for="deadlineInput">Prazo *</label>
+              <input id="deadlineInput" type="date" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="stageInput">Etapa inicial</label>
+            <select id="stageInput">
+              <option value="aberta" selected>Aberta</option>
+              <option value="aprovacao">Em aprovação</option>
+              <option value="pedido">Pedido emitido</option>
+              <option value="entregue">Entregue</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Adicionar requisição</button>
+          <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="form-help">
+          <h3>Como funciona</h3>
+          <ol>
+            <li>Cadastre uma requisição fictícia no formulário.</li>
+            <li>Use o botão <strong>Avançar</strong> na tabela para mover a etapa.</li>
+            <li>Os dados ficam salvos neste navegador (localStorage).</li>
+            <li>Use <strong>Restaurar exemplos</strong> para voltar à base inicial.</li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <p>Follow-up de Compras — projeto pessoal de portfólio em HTML, CSS e JavaScript puro. Todos os dados são fictícios e servem apenas como exemplo.</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p class="noscript-note">Este painel precisa de JavaScript ativado para exibir e atualizar as requisições de exemplo.</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
